@@ -1,3 +1,4 @@
+import ContinueTrip from './ContinueTrip';
 import {useRef,useState} from 'react';
 import {gsap,useGSAP,useReducedMotion} from './motion';
 import {DrawSVGPlugin} from 'gsap/DrawSVGPlugin';
@@ -127,11 +128,12 @@ export default function Home(){
         <div className="journey-steps" role="group" aria-label="查看出行准备流程">{['说明需求','比较路线','准备清单'].map((label,index)=><button key={label} type="button" aria-pressed={step===index} onClick={()=>setStep(index)}><span className="journey-step-dot" aria-hidden="true"/>{label}</button>)}</div>
       </div>
     </section>
+    <ContinueTrip/>
     <section className="home-tools">
       <div className="section-title" data-home-reveal><h2>围绕出行，恰好帮到你</h2><p>出发前、行走时，还有日常生活里。</p></div>
       <div className="home-task-grid">
         <a className="home-task" data-spotlight href="#trip" data-home-reveal><SceneDrawing type="trip"/><div className="home-task-copy"><h3>准备一次出行</h3><p>说明目的地与偏好，比较路线，<br/>整理出发前的准备清单。</p><span>进入出行助手 <span aria-hidden="true">↗</span></span></div></a>
-        <a className="home-task" data-spotlight href="#vision" data-home-reveal><SceneDrawing type="vision"/><div className="home-task-copy"><h3>看清眼前街面</h3><p>识别障碍、行人、水坑与车辆，<br/>按距离分级提醒，语音播报。</p><span>查看环境感知 <span aria-hidden="true">↗</span></span></div></a>
+        <a className="home-task" data-spotlight href="#vision" data-home-reveal><SceneDrawing type="vision"/><div className="home-task-copy"><h3>看清眼前街面</h3><p>识别障碍、行人、水坑与车辆，<br/>按画面位置分级提醒，语音播报。</p><span>查看环境感知 <span aria-hidden="true">↗</span></span></div></a>
         <a className="home-task" data-spotlight href="#indoor" data-home-reveal><SceneDrawing type="indoor"/><div className="home-task-copy"><h3>寻找身边物品</h3><p>选择瓶／杯、椅子或房门，<br/>了解目标在画面中的位置。</p><span>进入室内寻物 <span aria-hidden="true">↗</span></span></div></a>
       </div>
     </section>

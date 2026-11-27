@@ -3,6 +3,7 @@ import {Flip} from 'gsap/Flip';
 import {gsap,useGSAP,useReducedMotion} from './motion';
 import type {Routes,Route} from './tripTypes';
 import WorkbenchIcon,{modeIcon,stepIcon} from './WorkbenchIcon';
+import {speech} from './speech';
 gsap.registerPlugin(Flip);
 
 function RideOverview({legs}:{legs:NonNullable<Route['legs']>}){
@@ -36,8 +37,7 @@ function RouteTimeline({steps}:{steps:string[]}){
   return <><ol className="route-timeline" aria-label="路线分段指引">{steps.slice(0,3).map(item)}</ol>{steps.length>3&&<><div className="timeline-extra" id={extraId} data-open={open} aria-hidden={!open}><div><ol className="route-timeline" start={4}>{steps.slice(3).map((text,index)=>item(text,index+3))}</ol></div></div><button className="timeline-toggle text-button" type="button" aria-expanded={open} aria-controls={extraId} onClick={()=>setOpen(value=>!value)}>{open?'收起路线详情':`展开全部 ${steps.length} 段路线`}<span aria-hidden="true">{open?'−':'＋'}</span></button></>}</>;
 }
 
-export default function RouteWorkbench({result,onError}:{result:Routes;onError:(message:string)=>void}){
-  const [selectedId,setSelectedId]=useState(result.routes[0]?.id);
+export default function RouteWorkbench({result,selectedId,onSelect,onError}:{result:Routes;selectedId:string;onSelect:(id:string)=>void;onError:(message:string)=>void}){
   const root=useRef<HTMLDivElement>(null),snapshot=useRef<Flip.FlipState|null>(null),transition=useRef<gsap.core.Timeline|null>(null);
   const reduced=useReducedMotion(),detailId=useId();
   const entrance=useRef<gsap.core.Tween|null>(null);
@@ -51,13 +51,10 @@ export default function RouteWorkbench({result,onError}:{result:Routes;onError:(
   if(!selected)return <p className="caution">没有可展示的路线，请调整地点后重试。</p>;
   function speak(){
     if(!window.speechSynthesis){onError('浏览器不支持朗读，请阅读文字路线。');return;}
-    window.speechSynthesis.cancel();
-    const utterance=new SpeechSynthesisUtterance(`以下是${selected.mode}方案，未核实无障碍设施。${selected.steps.join('。')}`);utterance.lang='zh-CN';
-    utterance.onerror=event=>{if(!['canceled','interrupted'].includes(event.error))onError('语音暂不可用，请阅读文字路线。');};
-    window.speechSynthesis.speak(utterance);
+    speech.say(`以下是${selected.mode}方案，未核实无障碍设施。${selected.steps.join('。')}`,()=>{},()=>onError('语音暂不可用，请阅读文字路线。'));
   }
   return <div className="route-workbench" ref={root}>
-    <div className="route-choices" role="group" aria-label="选择路线方案">{result.routes.map((route,index)=><button type="button" key={route.id} aria-pressed={selected.id===route.id} aria-expanded={selected.id===route.id} aria-controls={detailId} onClick={()=>{if(selected.id===route.id)return;window.speechSynthesis?.cancel();entrance.current?.progress(1);transition.current?.progress(1);snapshot.current=!reduced?Flip.getState(root.current!.querySelectorAll('.route-choices>button,.route-detail,.route-active-line')):null;setSelectedId(route.id);}}>
+    <div className="route-choices" role="group" aria-label="选择路线方案">{result.routes.map((route,index)=><button type="button" key={route.id} aria-pressed={selected.id===route.id} aria-expanded={selected.id===route.id} aria-controls={detailId} onClick={()=>{if(selected.id===route.id)return;speech.stop();entrance.current?.progress(1);transition.current?.progress(1);snapshot.current=!reduced?Flip.getState(root.current!.querySelectorAll('.route-choices>button,.route-detail,.route-active-line')):null;onSelect(route.id);}}>
       <span className="route-choice-mode"><WorkbenchIcon name={modeIcon(route.mode)}/><ModeLabel mode={route.mode}/><span className="route-selected-mark" aria-hidden="true"><WorkbenchIcon name="check"/></span></span>
       <strong>{route.duration===null?'耗时未知':<><Ticker value={Math.ceil(route.duration/60)}/><small> 分钟</small></>}</strong>
       <span>{route.walkingDistance===null?'步行距离未知':`步行 ${route.walkingDistance} 米`}</span><span className="route-choice-rank">{index===0?'按当前偏好排第 1':route.id}</span>
@@ -68,7 +65,7 @@ export default function RouteWorkbench({result,onError}:{result:Routes;onError:(
       <div className="route-detail-metrics"><div><strong>{selected.duration===null?'耗时未知':<><Ticker value={Math.ceil(selected.duration/60)}/> 分钟</>}</strong><span>预计耗时</span></div><div><strong>{selected.distance===null?'—':<><Ticker value={selected.distance/1000} format={v=>v.toFixed(2)}/> 公里</>}</strong><span>总距离</span></div><div><strong>{selected.walkingDistance===null?'—':<><Ticker value={selected.walkingDistance}/> 米</>}</strong><span>步行距离</span></div>{selected.mode!=='步行'&&<div><strong><Ticker value={selected.transfers}/> 次</strong><span>换乘</span></div>}</div>
       {selected.legs&&selected.legs.length>0&&<RideOverview legs={selected.legs}/>}
       <RouteTimeline key={selected.id} steps={selected.steps}/>
-      <div className="route-audio"><button className="button secondary route-speak" type="button" onClick={speak}><WorkbenchIcon name="voice"/>朗读当前方案</button><button className="text-button" type="button" onClick={()=>window.speechSynthesis?.cancel()}>停止朗读</button></div>
+      <div className="route-audio"><button className="button secondary route-speak" type="button" onClick={speak}><WorkbenchIcon name="voice"/>朗读当前方案</button><button className="text-button" type="button" onClick={()=>speech.stop()}>停止朗读</button></div>
     </article>
   </div>;
 }

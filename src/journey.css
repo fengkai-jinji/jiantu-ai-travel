@@ -1,0 +1,35 @@
+.task-summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 26px;margin:0 0 24px;background:#e8efdf;border-left:3px solid var(--green);border-radius:0 16px 16px 0}
+.task-summary .eyebrow{margin:0 0 7px;font-size:11px;letter-spacing:.08em}
+.task-summary strong,.task-summary h2{font-size:20px;font-weight:500;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.task-summary p:last-child{margin:8px 0 0;font-size:13px;color:#405d4b;line-height:1.8}
+.task-summary>a,.task-summary>button{flex-shrink:0}
+.home-continue{margin-top:32px;margin-bottom:32px}
+.pilot-route{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;margin:40px 0 0;padding:36px;background:#f1f5eb;border-radius:22px;overflow:hidden}
+.pilot-copy h2{font-size:30px!important;font-weight:500;line-height:1.45;margin:12px 0 18px}
+.pilot-copy>p{line-height:1.9}
+.pilot-facts{display:flex;flex-wrap:wrap;gap:22px;margin:24px 0}
+.pilot-facts dt{font-size:12px;color:#405d4b;margin-bottom:6px}
+.pilot-facts dd{margin:0;font-size:16px;font-variant-numeric:tabular-nums}
+.pilot-route .fine{font-size:12px;line-height:1.85;color:#405d4b}
+.pilot-map{position:relative;align-self:center;min-width:0;color:#216b55}
+.pilot-map>svg{width:100%;height:auto;display:block;margin:16px 0 0}
+.pilot-review{display:inline-block;color:#5e4a1e;background:#f1e7ce;padding:7px 11px;border-radius:6px;font-size:12px}
+.pilot-caption{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:8px 0;border-bottom:1px solid #ccdac3}
+.voice-panel{margin:0 0 28px;border-top:1px solid #d3dfca;border-bottom:1px solid #d3dfca;background:#f8faf5}
+.voice-panel>summary{padding:16px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;list-style:none;min-height:48px}
+.voice-panel>summary::after{content:'＋';margin-left:auto;font-size:22px}
+.voice-panel[open]>summary::after{content:'−'}
+.voice-panel>summary>small{font-size:12px;color:#405d4b}
+.voice-body{padding:0 18px 18px}
+.voice-body .fine{font-size:12px;line-height:1.9;color:#405d4b}
+.voice-form label{display:block;font-size:13px;margin:16px 0 8px}
+.voice-form>div{display:flex;gap:10px;align-items:stretch}
+.voice-form .field{flex:1;min-width:0;margin:0}
+.voice-form .button{flex-shrink:0;min-height:44px;font-size:13px}
+.voice-status{font-size:14px;line-height:1.8;min-height:25px}
+.voice-examples{display:flex;flex-wrap:wrap;gap:8px 16px}
+.voice-examples button{min-height:44px;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.high-contrast .task-summary,.high-contrast .pilot-route,.high-contrast .voice-panel{background:#fff;color:#102d20;border:2px solid currentColor}
+.high-contrast .pilot-map{color:#102d20}
+.large-text .voice-panel,.large-text .voice-form .button,.large-text .voice-examples button,.large-text .task-summary p:last-child,.large-text .pilot-route .fine{font-size:1rem}
+@media(max-width:760px){.pilot-route{grid-template-columns:1fr;padding:24px;gap:18px}.pilot-copy h2{font-size:26px!important}.task-summary{align-items:flex-start;flex-direction:column;padding:20px;gap:14px}.voice-form>div{flex-wrap:wrap}.voice-form .field{flex-basis:100%}.voice-panel>summary{flex-wrap:wrap}.voice-panel>summary>small{display:none}}
