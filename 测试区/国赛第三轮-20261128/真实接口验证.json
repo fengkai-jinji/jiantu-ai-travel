@@ -1,0 +1,179 @@
+[
+  {
+    "case": "室外",
+    "http": 200,
+    "count": 1,
+    "objects": [
+      {
+        "class_id": 2,
+        "name": "puddle",
+        "label": "水坑",
+        "confidence": 0.8351,
+        "xyxy": [
+          230.6,
+          293.8,
+          401.1,
+          377.5
+        ],
+        "level": "近",
+        "direction": "正前方",
+        "off_route": false,
+        "side": "中间"
+      }
+    ],
+    "error": null,
+    "inference_ms": 923.8
+  },
+  {
+    "case": "室外空白",
+    "http": 200,
+    "count": 0,
+    "objects": [],
+    "error": null,
+    "inference_ms": 30.7
+  },
+  {
+    "case": "室内",
+    "http": 200,
+    "count": 7,
+    "objects": [
+      {
+        "class_id": 1,
+        "name": "chair",
+        "label": "椅子",
+        "id": null,
+        "confidence": 0.7683,
+        "xyxy": [
+          62.7,
+          388.6,
+          218.4,
+          601.4
+        ],
+        "side": "左侧",
+        "role": "obstacle",
+        "tier": "near",
+        "direction": "左前方"
+      },
+      {
+        "class_id": 1,
+        "name": "chair",
+        "label": "椅子",
+        "id": null,
+        "confidence": 0.7314,
+        "xyxy": [
+          0.0,
+          414.2,
+          138.1,
+          706.1
+        ],
+        "side": "左侧",
+        "role": "obstacle",
+        "tier": "danger",
+        "direction": "左前方"
+      },
+      {
+        "class_id": 1,
+        "name": "chair",
+        "label": "椅子",
+        "id": null,
+        "confidence": 0.6164,
+        "xyxy": [
+          962.4,
+          367.5,
+          1037.9,
+          456.2
+        ],
+        "side": "右侧",
+        "role": "obstacle",
+        "tier": "mid",
+        "direction": "右前方"
+      },
+      {
+        "class_id": 1,
+        "name": "chair",
+        "label": "椅子",
+        "id": null,
+        "confidence": 0.5904,
+        "xyxy": [
+          679.7,
+          407.6,
+          956.7,
+          638.5
+        ],
+        "side": "右侧",
+        "role": "obstacle",
+        "tier": "danger",
+        "direction": "右前方"
+      },
+      {
+        "class_id": 1,
+        "name": "chair",
+        "label": "椅子",
+        "id": null,
+        "confidence": 0.5469,
+        "xyxy": [
+          192.3,
+          345.8,
+          312.1,
+          469.2
+        ],
+        "side": "左侧",
+        "role": "obstacle",
+        "tier": "mid",
+        "direction": "左前方"
+      },
+      {
+        "class_id": 1,
+        "name": "chair",
+        "label": "椅子",
+        "id": null,
+        "confidence": 0.4613,
+        "xyxy": [
+          673.7,
+          386.7,
+          855.1,
+          537.4
+        ],
+        "side": "右侧",
+        "role": "obstacle",
+        "tier": "near",
+        "direction": "右前方"
+      },
+      {
+        "class_id": 1,
+        "name": "chair",
+        "label": "椅子",
+        "id": null,
+        "confidence": 0.358,
+        "xyxy": [
+          663.0,
+          348.1,
+          787.9,
+          467.9
+        ],
+        "side": "右侧",
+        "role": "obstacle",
+        "tier": "mid",
+        "direction": "右前方"
+      }
+    ],
+    "error": null,
+    "inference_ms": 518.0
+  },
+  {
+    "case": "室内空白",
+    "http": 200,
+    "count": 0,
+    "objects": [],
+    "error": null,
+    "inference_ms": 44.0
+  },
+  {
+    "case": "损坏照片",
+    "http": 400,
+    "count": 0,
+    "objects": [],
+    "error": "图片无法读取，请选择 JPG、PNG 或 WebP。",
+    "inference_ms": null
+  }
+]

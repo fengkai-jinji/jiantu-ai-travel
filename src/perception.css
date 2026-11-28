@@ -1,0 +1,52 @@
+.vision-workbench .page-heading{margin-bottom:22px}
+.perception-state{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px;padding:20px 24px;background:#eaf0e3;border-radius:14px}
+.perception-state>div{position:relative;padding-left:19px}
+.perception-state strong{font-size:16px;font-weight:500}
+.perception-state p{font-size:12px;line-height:1.8;color:#405d4b;margin:6px 0 0}
+.perception-state-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#216b55;left:0;top:8px}
+.perception-state[data-state=error]{background:#faeee8}.perception-state[data-state=error] .perception-state-dot{background:#a63625}
+.perception-state[data-state=empty],.perception-state[data-state=demo]{background:#f3ecdb}
+.perception-state ol{display:flex;gap:24px;list-style:none;margin:0;padding:0;flex-shrink:0}
+.perception-state li{font-size:12px;display:flex;gap:7px;color:#6d7a68;align-items:center}
+.perception-state li>span{font-size:10px;font-variant-numeric:tabular-nums}
+.perception-state li[aria-current=step]{color:#174e3a;font-weight:600}
+.vision-workbench .perception-layout{grid-template-columns:minmax(0,1.85fr) minmax(290px,1fr);gap:24px;align-items:start}
+.functional-workbench .perception-viewer{padding:24px}
+.perception-viewer .viewer-heading{margin-bottom:18px}
+.perception-inputs{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:0 0 20px}
+.perception-inputs .scene-toolbar{padding:0;gap:9px}
+.vision-workbench .perception-inputs .button{font-size:13px;min-height:44px;padding:12px 17px}
+.perception-inputs .upload{margin:0;padding:12px 15px;flex:1;min-width:180px;border-radius:12px;border-style:solid;background:#f5f8f0}
+.perception-inputs .upload-heading{font-size:13px;gap:8px}
+.perception-inputs .upload input{margin-top:8px;font-size:12px;max-width:100%;width:100%}
+.perception-viewer .screen{border-radius:14px;overflow:hidden;background:#edf3e6}
+.vision-workbench .perception-viewer .screen>canvas{width:100%;height:auto;max-height:640px;object-fit:contain}
+.perception-viewer .status{font-size:13px;line-height:1.8;margin:16px 0 8px}
+.perception-feedback>.eyebrow{font-size:10px;letter-spacing:.08em;color:#687a65;margin:0 0 10px}
+.functional-workbench .perception-feedback>h2{font-size:24px;line-height:1.4;margin:0 0 20px}
+.perception-feedback .sample-result{background:transparent;padding:0;border-radius:0;margin:0 0 24px;border:0}
+.perception-priority{padding:20px;background:#edf3e7;border-left:3px solid #68945a;margin:0 0 18px;border-radius:0 12px 12px 0}
+.perception-priority[data-level=危险]{background:#fbede7;border-color:#c43724}
+.perception-priority[data-level=近]{background:#f8f0de;border-color:#b77012}
+.perception-priority>span{font-size:11px}
+.perception-priority h3{font-size:28px;font-weight:500;margin:12px 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}
+.perception-priority h3 small{font-size:15px;font-weight:400}
+.perception-priority p,.perception-await{font-size:13px;line-height:1.8;color:#405d4b}
+.perception-feedback .detection-list li{font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.perception-feedback .outdoor-target-list{margin-top:15px}
+.perception-audio{border-top:1px solid #d2dec9;padding-top:18px;margin-top:8px}
+.perception-audio h2,.perception-feedback>h2:not(:first-of-type){font-size:18px!important}
+.perception-feedback .lead{font-size:14px;line-height:1.9}
+.perception-feedback .scene-toolbar{gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.perception-explanation{border-top:1px solid #d2dec9;margin:20px 0;padding-top:4px;font-size:13px}
+.perception-explanation>summary{cursor:pointer;min-height:48px;align-content:center;color:var(--green);line-height:1.7;padding:10px 0}
+.perception-explanation h2{font-size:17px!important;margin-top:14px}
+.perception-explanation .outdoor-legend{font-size:12px}
+.perception-feedback .caution{font-size:12px;line-height:1.9}
+.perception-feedback .direction-board{gap:7px;margin:18px 0 12px}
+.perception-feedback .direction-cell{padding:14px 5px;font-size:13px}
+.high-contrast .perception-state,.high-contrast .perception-priority{background:#fff;color:#102d20;border:2px solid currentColor}
+.high-contrast .perception-state p,.high-contrast .perception-priority p{color:inherit}
+.large-text .perception-state p,.large-text .perception-state li,.large-text .perception-feedback .detection-list li,.large-text .perception-explanation,.large-text .perception-inputs .upload-heading{font-size:1rem}
+@media(max-width:1000px){.perception-state{align-items:flex-start;flex-direction:column;gap:16px}.vision-workbench .perception-layout{grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px}.perception-inputs{gap:12px}.perception-inputs .upload{flex-basis:100%}}
+@media(max-width:760px){.vision-workbench .perception-layout{grid-template-columns:1fr}.perception-state{padding:18px}.perception-state ol{gap:20px;flex-wrap:wrap}.functional-workbench .perception-viewer{padding:20px}.perception-inputs .scene-toolbar{width:100%}.vision-workbench .perception-viewer .screen>canvas{max-height:none}.functional-workbench .perception-feedback>h2{font-size:23px}.perception-state li{font-size:12px}}
