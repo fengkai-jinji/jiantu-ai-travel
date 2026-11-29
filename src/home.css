@@ -45,6 +45,17 @@
 .home-task-copy>span{display:flex;align-items:center;justify-content:space-between;color:var(--green);font-size:14px;margin-top:22px}
 .home-task-copy>span>span{font-size:20px;transition:transform .2s ease}
 .home-task:hover .home-task-copy>span>span{transform:translate(3px,-3px)}
+@media(min-width:801px){
+  .home-task-grid{display:flex;align-items:stretch;perspective:1100px}
+  .home-task{flex:1;min-width:0;display:flex;flex-direction:column;transform:translateZ(0);transition:flex .55s cubic-bezier(.2,.8,.2,1),transform .4s ease,background .3s ease,box-shadow .4s ease}
+  .home-task:is(:hover,:focus-visible){flex:1.5;transform:translateY(-8px) rotateX(1.5deg);box-shadow:0 18px 35px #1c50301c}
+  .home-task-copy{margin-top:auto}
+  .home-task .home-scene{transform-origin:center bottom;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+  .home-task:is(:hover,:focus-visible) .home-scene{transform:translateY(-5px) scale(1.055)}
+}
+.home-task:focus-visible{outline:3px solid #b57d2d;outline-offset:4px}
+.reduce-motion .home-task,.reduce-motion .home-task .home-scene{transition:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.home-task,.home-task .home-scene{transition:none!important;transform:none!important}}
 .home-knowledge{position:relative;background:var(--home-soft);display:flex;justify-content:space-between;align-items:center;gap:24px;margin:62px 0 10px;padding:36px 210px 36px 36px;border-radius:20px;overflow:hidden}
 .home-knowledge h2{font-size:28px;font-weight:500;letter-spacing:-1px;margin-bottom:12px}
 .home-knowledge p{font-size:14px;line-height:1.8;color:var(--home-copy)}
