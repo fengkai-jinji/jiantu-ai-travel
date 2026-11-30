@@ -23,7 +23,7 @@
 .image-compare{width:100%;padding:12px 12px 4px;background:#eaf1e4}
 .compare-stage{position:relative;width:100%;margin:auto;overflow:hidden;background:#e5ecdf;border-radius:10px}
 .compare-after{position:absolute;inset:0}
-.compare-after>canvas,.compare-after>.frame-stack,.compare-after .frame-stack>canvas{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain}
+.compare-after>canvas,.compare-after>.frame-stack,.compare-after .frame-stack>canvas{width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;max-height:none!important;object-fit:contain}
 .compare-after>.frame-stack{aspect-ratio:auto!important;position:absolute;inset:0}
 .compare-before{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .vision-workbench .screen .compare-before{height:100%;max-height:none;object-fit:contain}
