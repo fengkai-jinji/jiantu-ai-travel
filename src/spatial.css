@@ -17,6 +17,10 @@
 .spatial-views{display:flex;background:#f5f8ef9c;border:1px solid #ffffffa8;box-shadow:0 6px 20px #3156370a;padding:4px;border-radius:999px;flex:none;backdrop-filter:blur(14px)}
 .spatial-views button{font-size:12px;padding:9px 12px;min-height:44px;border-radius:999px;color:#536e59;transition:background .25s,color .25s}
 .spatial-views button[aria-pressed=true]{background:#295c45;color:#fff}
+.spatial-views button:is(:hover,:focus-visible):not([aria-pressed=true]){background:#e1eddd;color:#1b5840}
+.spatial-views button[aria-pressed=true]{box-shadow:inset 0 1px #ffffff48,0 3px 9px #19452e24}
+.reduce-motion .spatial-views button{transition:none}
+@media(prefers-reduced-motion:reduce){.spatial-views button{transition:none}}
 .vision-workbench .viewer>.scene-toolbar{padding:20px 25px 0;gap:10px}
 .vision-workbench .viewer>.scene-toolbar .camera-start{padding:14px 23px;background:#215d46;box-shadow:0 5px 16px #214d2920}
 .vision-workbench .viewer>.upload{margin:17px 25px 0;background:#f6f8f2;padding:15px 18px;border:1px solid #d4dfcf;display:flex;align-items:center;justify-content:space-between;gap:15px}

@@ -5,6 +5,12 @@
 .agent-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .agent-suggestions button{display:flex;align-items:center;gap:15px;font-size:12px;line-height:1.7;text-align:left;border:1px solid var(--border);border-radius:8px;padding:10px 13px;min-height:44px;background:#fff;color:var(--green)}
 .agent-suggestions button:hover{background:#eff4e9}
+.agent-suggestions button{position:relative;overflow:hidden;transition:background .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+.agent-suggestions button:not(:disabled):is(:hover,:focus-visible){border-color:#78a58a;transform:translateY(-2px);box-shadow:0 7px 18px #214e3718}
+.agent-suggestions button>span{transition:transform .22s ease}
+.agent-suggestions button:not(:disabled):is(:hover,:focus-visible)>span{transform:translate(2px,-2px)}
+.reduce-motion .agent-suggestions button,.reduce-motion .agent-suggestions button>span{transition:none;transform:none}
+@media(prefers-reduced-motion:reduce){.agent-suggestions button,.agent-suggestions button>span{transition:none;transform:none}}
 .agent-progress{border:1px solid #dbe5d6;border-radius:12px;padding:20px;margin:18px 0;background:#f7faf3}
 .agent-progress-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:18px}
 .agent-progress-heading h3{font-size:15px;font-weight:500}

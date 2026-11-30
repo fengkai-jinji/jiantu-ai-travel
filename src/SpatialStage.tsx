@@ -100,6 +100,6 @@ export default function SpatialStage({kind,target='chair'}:{kind:'outdoor'|'indo
     <div className="spatial-viewport" ref={host} role="img" aria-label={kind==='outdoor'?'立体街区示意，包含树木、行人、水坑和车辆':'立体房间示意，包含桌椅、杯子和房门'}>
       <img className="spatial-fallback" src={`./assets/${kind}.svg`} alt=""/>
     </div>
-    <div className="spatial-footer"><div><span className="spatial-eyebrow">{kind==='outdoor'?'感知眼前，安心准备':'让寻找，更有方向'}</span><strong>{kind==='outdoor'?'下一步，从看见开始。':'熟悉的空间，新的视角。'}</strong></div><div className="spatial-views" role="group" aria-label="场景视角">{['环视','正面','聚焦'].map((label,index)=><button key={label} type="button" aria-pressed={view===index} onClick={()=>setView(index)}>{label}</button>)}</div></div>
+    <div className="spatial-footer"><div><span className="spatial-eyebrow">{kind==='outdoor'?'感知眼前，安心准备':'让寻找，更有方向'}</span><strong>{kind==='outdoor'?'下一步，从看见开始。':'熟悉的空间，新的视角。'}</strong></div><div className="spatial-views" role="group" aria-label="场景视角">{['环视','正面','聚焦'].map((label,index)=><button key={label} type="button" disabled={!ready} aria-pressed={view===index} onClick={()=>setView(index)}>{label}</button>)}</div></div>
   </div>;
 }

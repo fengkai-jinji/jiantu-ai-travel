@@ -61,3 +61,20 @@
 .large-text .perception-state p,.large-text .perception-state li,.large-text .perception-feedback .detection-list li,.large-text .perception-explanation,.large-text .perception-inputs .upload-heading{font-size:1rem}
 @media(max-width:1000px){.perception-state{align-items:flex-start;flex-direction:column;gap:16px}.vision-workbench .perception-layout{grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px}.perception-inputs{gap:12px}.perception-inputs .upload{flex-basis:100%}}
 @media(max-width:760px){.vision-workbench .perception-layout{grid-template-columns:1fr}.perception-state{padding:18px}.perception-state ol{gap:20px;flex-wrap:wrap}.functional-workbench .perception-viewer{padding:20px}.perception-inputs .scene-toolbar{width:100%}.vision-workbench .perception-viewer .screen>canvas{max-height:none}.functional-workbench .perception-feedback>h2{font-size:23px}.perception-state li{font-size:12px}}
+
+.perception-state ol{gap:0;align-items:center}
+.perception-state li{gap:8px;white-space:nowrap}
+.perception-state li:not(:last-child)::after{content:'';width:23px;height:1px;margin:0 12px;background:#adc5ae;flex:none}
+.perception-state li.is-complete::after{background:#287557}
+.perception-state li>span{width:25px;height:25px;display:grid;place-items:center;border:1px solid #b5c8b2;border-radius:50%;background:#fff;color:#466653;font-size:10px;transition:background .3s,color .3s,border-color .3s}
+.perception-state li.is-complete>span{background:#d6e8d5;border-color:#8aaf90;color:#174e3a}
+.perception-state li[aria-current=step]>span{background:#17543f;border-color:#17543f;color:#fff;box-shadow:0 0 0 4px #2b78571b}
+.perception-state[data-state=error] li[aria-current=step]>span{background:#a63625;border-color:#a63625;box-shadow:0 0 0 4px #a636251b}
+.perception-state[data-state=processing] li[aria-current=step]>span{animation:perception-active 1.6s ease-in-out infinite}
+@keyframes perception-active{50%{box-shadow:0 0 0 8px #2b78570d}}
+.high-contrast .perception-state li>span{border-color:currentColor}
+.reduce-motion .perception-state li>span{transition:none}
+.reduce-motion .perception-state[data-state=processing] li[aria-current=step]>span{animation:none}
+@media(prefers-reduced-motion:reduce){.perception-state li>span{transition:none}.perception-state[data-state=processing] li[aria-current=step]>span{animation:none}}
+@media(max-width:760px){.perception-state ol{gap:12px}.perception-state li:not(:last-child)::after{width:13px;margin:0 4px}}
+@media(max-width:430px){.perception-state ol{flex-wrap:wrap}.perception-state li:not(:last-child)::after{display:none}}
