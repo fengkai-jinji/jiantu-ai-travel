@@ -35,7 +35,14 @@
 .perception-viewer .status{font-size:13px;line-height:1.8;margin:16px 0 8px}
 .perception-feedback>.eyebrow{font-size:10px;letter-spacing:.08em;color:#687a65;margin:0 0 10px}
 .functional-workbench .perception-feedback>h2{font-size:24px;line-height:1.4;margin:0 0 20px}
+.perception-feedback{border-top:3px solid #2e795c!important}
+.perception-feedback[data-state=processing]{border-top-color:#bd8b39!important}
+.perception-feedback[data-state=empty],.perception-feedback[data-state=demo]{border-top-color:#a38a55!important}
+.perception-feedback[data-state=error]{border-top-color:#aa4537!important}
 .perception-feedback .sample-result{background:transparent;padding:0;border-radius:0;margin:0 0 24px;border:0}
+.perception-feedback .sample-result>p[role=status]{font-size:14px;font-weight:600;color:#214d3b}
+.perception-feedback[data-state=idle] .sample-result>p[role=status],.perception-feedback[data-state=processing] .sample-result>p[role=status]{font-weight:400;color:#526b58}
+.perception-feedback[data-state=error] .sample-result>p[role=status]{color:#9b382b}
 .perception-priority{padding:20px;background:#edf3e7;border-left:3px solid #68945a;margin:0 0 18px;border-radius:0 12px 12px 0}
 .perception-priority[data-level=危险]{background:#fbede7;border-color:#c43724}
 .perception-priority[data-level=近]{background:#f8f0de;border-color:#b77012}
@@ -55,7 +62,12 @@
 .perception-explanation .outdoor-legend{font-size:12px}
 .perception-feedback .caution{font-size:12px;line-height:1.9}
 .perception-feedback .direction-board{gap:7px;margin:18px 0 12px}
-.perception-feedback .direction-cell{padding:14px 5px;font-size:13px}
+.perception-feedback .direction-cell{padding:14px 5px;font-size:13px;transition:background .25s,color .25s,transform .25s,box-shadow .25s}
+.perception-feedback .direction-cell.is-found{transform:translateY(-3px);box-shadow:0 5px 0 #174b39}
+.reduce-motion .perception-feedback .direction-cell{transition:none}
+.reduce-motion .perception-feedback .direction-cell.is-found{transform:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.perception-feedback .direction-cell{transition:none}.perception-feedback .direction-cell.is-found{transform:none;box-shadow:none}}
+.high-contrast .perception-feedback{border-top-color:currentColor!important}
 .high-contrast .perception-state,.high-contrast .perception-priority{background:#fff;color:#102d20;border:2px solid currentColor}
 .high-contrast .perception-state p,.high-contrast .perception-priority p{color:inherit}
 .large-text .perception-state p,.large-text .perception-state li,.large-text .perception-feedback .detection-list li,.large-text .perception-explanation,.large-text .perception-inputs .upload-heading{font-size:1rem}
