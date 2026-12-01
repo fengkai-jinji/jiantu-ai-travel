@@ -245,7 +245,10 @@ def chat(body, emit=None):
     if not isinstance(context, dict) or len(json.dumps(context)) > 5000:
         raise ValueError('出行上下文无效。')
     context = {k: context[k] for k in ['city', 'origin', 'destination', 'originName', 'destinationName', 'preferences', 'departure', 'needs'] if k in context}
-    simple_history = all(food_request(message['content'], context) is not None for message in clean[:-1] if message['role'] == 'user')
+    previous = [message['content'] for message in clean[:-1] if message['role'] == 'user']
+    explicit_center = any(word in clean[-1]['content'] for word in ['出发地', '起点', '目的地', '终点'])
+    constraints = ['不要', '不想', '不用', '别推荐', '不需要', '不是', '但是', '而是', '便宜', '预算', '价格', '人均', '元', '辣', '清淡', '清真', '素食', '忌口', '只吃', '只推荐', '过敏', '轮椅', '无障碍', '营业', '开门', '评分']
+    simple_history = all(food_request(message, context) is not None for message in previous) or (explicit_center and not any(word in message for message in previous for word in constraints))
     intent = food_request(clean[-1]['content'], context) if not context.get('needs') and simple_history else None
     if intent:
         try:

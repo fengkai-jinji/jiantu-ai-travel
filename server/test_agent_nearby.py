@@ -107,6 +107,19 @@ class NearbyAgentTests(unittest.TestCase):
 
     @patch('agent.completion')
     @patch('agent.nearby',return_value=RESULT)
+    def test_confirmed_origin_followup_uses_fast_nearby_after_location_clarification(self,api,model):
+        request={**body('推荐出发地附近的小吃'), 'messages':[
+            {'role':'user','content':'请推荐南京南站附近的小吃，并说明地点名称与位置。'},
+            {'role':'assistant','content':'请先确认南京南站的具体位置。'},
+            {'role':'user','content':'推荐出发地附近的小吃'}]}
+        result=chat(request)
+        model.assert_not_called()
+        api.assert_called_once()
+        self.assertEqual(result['mode'],'map')
+        self.assertEqual(result['nearby'][0]['places'][0]['name'],'测试小吃店')
+
+    @patch('agent.completion')
+    @patch('agent.nearby',return_value=RESULT)
     def test_generic_good_food_query_is_supported(self,api,model):
         chat(body('帮我找一下周边有什么好吃的'))
         api.assert_called_once();model.assert_not_called()
@@ -116,11 +129,12 @@ class NearbyAgentTests(unittest.TestCase):
     @patch('agent.nearby',return_value=RESULT)
     def test_history_and_form_constraints_are_not_bypassed(self,api,model,_):
         cases=[{**body('附近有什么小吃'), 'messages':[{'role':'user','content':'只推荐素食，预算20元'},{'role':'assistant','content':'需要核实条件。'},{'role':'user','content':'附近有什么小吃'}]},
+               {**body('推荐出发地附近的小吃'), 'messages':[{'role':'user','content':'只推荐素食，预算20元'},{'role':'assistant','content':'需要核实条件。'},{'role':'user','content':'推荐出发地附近的小吃'}]},
                body('附近有什么小吃',{**CONTEXT,'needs':'只推荐素食，预算20元'}),body('推荐附近的素食小吃')]
         for request in cases:
             with self.subTest(request=request):
                 chat(request)
-        api.assert_not_called();self.assertEqual(model.call_count,3)
+        api.assert_not_called();self.assertEqual(model.call_count,4)
 
     @patch('agent.llm_ready',return_value=True)
     @patch('agent.nearby',return_value=RESULT)

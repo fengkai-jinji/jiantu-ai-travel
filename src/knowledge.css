@@ -19,7 +19,7 @@ header{background:#fff}.kb-session-rule summary{cursor:pointer;line-height:1.8;p
 .kb-visual-card strong{font-family:'SimSun',serif;font-size:27px;font-weight:500;line-height:1.17;letter-spacing:.08em}
 .kb-visual-card:nth-child(1){z-index:1;color:#245442;background:#d9e9d5;transform:translateX(-116%) rotateY(-16deg) rotate(-8deg);animation-delay:-2s}
 .kb-visual-card:nth-child(2){z-index:3;color:#fff;background:linear-gradient(155deg,#27745c,#124c3b);transform:translateX(-50%) translateY(-5px);animation-delay:-.8s}
-.kb-visual-card:nth-child(3){z-index:2;color:#315d49;background:#e8d9b5;transform:translateX(15%) rotateY(16deg) rotate(8deg);animation-delay:-3.2s}
+.kb-visual-card:nth-child(3){z-index:2;color:#315d49;background:#e8d9b5;transform:translateX(42%) rotateY(16deg) rotate(8deg);animation-delay:-3.2s}
 @keyframes kb-card-rise{50%{margin-top:-8px}}
 .kb-source-card{position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .kb-source-card::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:#9ebd9a;transition:width .25s ease,background .25s ease}
@@ -31,7 +31,7 @@ header{background:#fff}.kb-session-rule summary{cursor:pointer;line-height:1.8;p
 .reduce-motion .kb-visual-card,.reduce-motion .kb-source-card{animation:none;transition:none;transform:none}
 .reduce-motion .kb-visual-card:nth-child(1){transform:translateX(-116%)}
 .reduce-motion .kb-visual-card:nth-child(2){transform:translateX(-50%)}
-.reduce-motion .kb-visual-card:nth-child(3){transform:translateX(15%)}
+.reduce-motion .kb-visual-card:nth-child(3){transform:translateX(42%)}
 @media(prefers-reduced-motion:reduce){.kb-visual-card,.kb-source-card{animation:none;transition:none}.kb-source-card:is(:hover,:focus-within){transform:none}}
 @media(max-width:850px){.kb-start{grid-template-columns:1fr}.kb-start-visual{height:164px}.kb-visual-card{top:0;height:148px;width:112px}.kb-visual-card strong{font-size:23px}}
 @media(max-width:480px){.kb-start-visual{height:145px}.kb-visual-card{width:98px;height:130px;padding:12px}.kb-visual-card strong{font-size:20px}}
