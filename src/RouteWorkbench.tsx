@@ -29,6 +29,8 @@ export default function RouteWorkbench({result,selectedId,onSelect,onError}:{res
   const reduced=useReducedMotion(),detailId=useId();
   const entrance=useRef<gsap.core.Tween|null>(null);
   const selected=result.routes.find(route=>route.id===selectedId)||result.routes[0];
+  const maxDuration=Math.max(1,...result.routes.map(route=>route.duration??0));
+  const maxWalking=Math.max(1,...result.routes.map(route=>route.walkingDistance??0));
   useGSAP(()=>{if(!reduced)entrance.current=gsap.from('.route-choices>button',{y:16,opacity:.45,duration:.45,stagger:.06,ease:'power2.out'});},{scope:root,dependencies:[reduced],revertOnUpdate:true});
   useGSAP(()=>{
     if(reduced){snapshot.current=null;return;}
@@ -41,10 +43,16 @@ export default function RouteWorkbench({result,selectedId,onSelect,onError}:{res
     speech.say(`以下是${selected.mode}方案，未核实无障碍设施。${selected.steps.join('。')}`,()=>{},()=>onError('语音暂不可用，请阅读文字路线。'));
   }
   return <div className="route-workbench" ref={root}>
+    <p className="route-compare-caption">同批方案对比 <span>短条表示耗时或步行量更少</span></p>
     <div className="route-choices" role="group" aria-label="选择路线方案">{result.routes.map((route,index)=><button type="button" key={route.id} aria-pressed={selected.id===route.id} aria-expanded={selected.id===route.id} aria-controls={detailId} onClick={()=>{if(selected.id===route.id)return;speech.stop();entrance.current?.progress(1);transition.current?.progress(1);snapshot.current=!reduced?Flip.getState(root.current!.querySelectorAll('.route-choices>button,.route-detail,.route-active-line')):null;onSelect(route.id);}}>
       <span className="route-choice-mode"><WorkbenchIcon name={modeIcon(route.mode)}/><ModeLabel mode={route.mode}/><span className="route-selected-mark" aria-hidden="true"><WorkbenchIcon name="check"/></span></span>
       <strong>{route.duration===null?'耗时未知':<>{Math.ceil(route.duration/60)}<small> 分钟</small></>}</strong>
-      <span>{route.walkingDistance===null?'步行距离未知':`步行 ${route.walkingDistance} 米`}</span><span className="route-choice-rank">{index===0?'按当前偏好排第 1':route.id}</span>
+      <span>{route.walkingDistance===null?'步行距离未知':`步行 ${route.walkingDistance} 米`}</span>
+      <span className="route-compare-meters" aria-hidden="true">
+        {route.duration!==null&&<span><i>耗时</i><b><em style={{width:`${route.duration/maxDuration*100}%`}}/></b></span>}
+        {route.walkingDistance!==null&&<span><i>步行</i><b><em style={{width:`${route.walkingDistance/maxWalking*100}%`}}/></b></span>}
+      </span>
+      <span className="route-choice-rank">{index===0?'按当前偏好排第 1':route.id}</span>
       {selected.id===route.id&&<><span className="route-choice-expanded">当前展开 · 分段指引见下方</span><span className="route-active-line" data-flip-id="route-active-line" aria-hidden="true"/></>}
     </button>)}</div>
     <article id={detailId} className="route-detail" data-spotlight aria-label="选中方案详情">
