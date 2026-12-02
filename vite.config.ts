@@ -9,5 +9,5 @@ export default defineConfig(({ mode }) => {
   } }, '/outdoor-api': { target: outdoorTarget, changeOrigin: true, rewrite: (path: string) => path.replace(/^\/outdoor-api/, ''), configure(proxy: any) {
     proxy.on('proxyReq', (request: any) => request.setHeader('Origin', new URL(outdoorTarget).origin));
   } } };
-  return { server: { port: 5173, strictPort: true, proxy }, preview: { port: 5173, strictPort: true, proxy } };
+  return { server: { port: 5180, strictPort: true, proxy }, preview: { port: 5180, strictPort: true, proxy } };
 });

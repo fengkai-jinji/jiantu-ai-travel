@@ -9,7 +9,7 @@ $services = @(
     @{ Port=8765; Exe=$python; Args='-X utf8 demo/app.py'; Cwd=$projectRoot; Log='backend' },
     @{ Port=8767; Exe=$python; Args='-X utf8 server/outdoor.py'; Cwd=$projectRoot; Log='outdoor' },
     @{ Port=8766; Exe=$python; Args='-X utf8 server/maps.py'; Cwd=$projectRoot; Log='maps' },
-    @{ Port=5173; Exe=$node; Args='node_modules/vite/bin/vite.js --host 127.0.0.1'; Cwd=$projectRoot; Log='frontend' }
+    @{ Port=5180; Exe=$node; Args='node_modules/vite/bin/vite.js --host 127.0.0.1'; Cwd=$projectRoot; Log='frontend' }
 )
 foreach ($service in $services) {
     if (-not (Get-NetTCPConnection -State Listen -LocalPort $service.Port -ErrorAction SilentlyContinue)) {
@@ -24,12 +24,12 @@ while ([DateTime]::UtcNow -lt $deadline) {
     $pending = @()
     foreach ($endpoint in $endpoints) {
         try {
-            $null = Invoke-WebRequest ('http://127.0.0.1:5173' + $endpoint) -UseBasicParsing -TimeoutSec 2
+            $null = Invoke-WebRequest ('http://127.0.0.1:5180' + $endpoint) -UseBasicParsing -TimeoutSec 2
         } catch { $pending += $endpoint }
     }
     if ($pending.Count -eq 0) { $ready = $true; break }
     Start-Sleep -Seconds 1
 }
 if (-not $ready) { throw ('以下服务未就绪：' + ($pending -join '、') + '。请检查 frontend、maps、outdoor、backend 对应的 error.log。') }
-Start-Process 'http://127.0.0.1:5173/#trip'
+Start-Process 'http://127.0.0.1:5180/#trip'
 Write-Host '见途已打开，地图/Agent、室外与室内识别接口均已响应。AI是否配置以页面连接状态为准。'

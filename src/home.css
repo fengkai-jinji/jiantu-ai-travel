@@ -81,3 +81,17 @@
 .city-focus-ring{opacity:0}
 .city-hotspot:hover .city-focus-ring,.city-hotspot:focus-visible .city-focus-ring,.city-hotspot[aria-pressed=true] .city-focus-ring{opacity:1}
 .city-hotspot:focus-visible .city-focus-ring{stroke-width:4;stroke-dasharray:none}
+
+.home-upgrade .home-user-card{display:flex;flex-direction:column;min-height:220px;padding:25px;color:var(--ink);text-decoration:none;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.home-upgrade .home-user-card p{font-size:14px;line-height:1.75;color:var(--home-copy)}
+.home-upgrade .home-user-card:nth-child(2){background:#174b3b;border-color:#174b3b;color:#fff}
+.home-upgrade .home-user-card:nth-child(2) p{color:#e1eee3}
+.home-upgrade .home-user-card:nth-child(2) .eyebrow,.home-upgrade .home-user-card:nth-child(2) .home-user-action{color:#f4d99d}
+.home-upgrade .home-user-card:nth-child(3){background:#f8f3e8}
+.home-user-action{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:auto;padding-top:16px;border-top:1px solid currentColor;color:var(--green);font-size:14px}
+.home-user-action>span{font-size:20px;transition:transform .25s ease}
+.home-upgrade .home-user-card:is(:hover,:focus-visible){transform:translateY(-4px);box-shadow:0 14px 32px #174b3b1c}
+.home-upgrade .home-user-card:is(:hover,:focus-visible) .home-user-action>span{transform:translate(3px,-3px)}
+.home-upgrade .home-user-card:focus-visible{outline:3px solid #b57d2d;outline-offset:4px}
+.reduce-motion .home-user-card,.reduce-motion .home-user-action>span{transform:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.home-user-card,.home-user-action>span{transform:none!important;transition:none!important}}
