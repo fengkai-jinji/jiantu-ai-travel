@@ -5,7 +5,8 @@ import os
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit, parse_qsl
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ def settings():
             if '=' in line and not line.lstrip().startswith('#'):
                 key, value = line.split('=', 1)
                 values[key.strip()] = value.strip().strip('\"').strip("'")
-    for name in ['AMAP_MAPS_API_KEY', 'LLM_API_KEY', 'LLM_BASE_URL', 'LLM_MODEL']:
+    for name in ['AMAP_MAPS_API_KEY', 'AMAP_JS_API_KEY', 'AMAP_JS_SECURITY_CODE', 'LLM_API_KEY', 'LLM_BASE_URL', 'LLM_MODEL']:
         if os.environ.get(name):
             values[name] = os.environ[name]
     return values
@@ -99,6 +100,24 @@ def nearby(body, timeout=12):
             'queriedAt': datetime.now(timezone.utc).isoformat()}
 
 
+def points(polyline):
+    """Keep only bounded GCJ-02 coordinates returned by Amap."""
+    if not isinstance(polyline, str) or len(polyline) > 120000:
+        return []
+    result = []
+    try:
+        for point in polyline.split(';'):
+            lng, lat = (float(value) for value in point.split(','))
+            if not (math.isfinite(lng) and math.isfinite(lat) and abs(lng) <= 180 and abs(lat) <= 90):
+                return []
+            result.append([lng, lat])
+            if len(result) > 6000:
+                return []
+    except (ValueError, TypeError):
+        return []
+    return result
+
+
 def walking(body):
     origin, destination = coordinate(body.get('origin')), coordinate(body.get('destination'))
     if origin == destination:
@@ -107,9 +126,16 @@ def walking(body):
     paths = data.get('route', {}).get('paths') or []
     if not paths:
         raise ValueError('高德未返回步行路线，请调整地点或在高德地图确认。')
-    return {'routes': [{'distance': int(p.get('distance') or 0), 'duration': int(p.get('duration') or 0),
-                        'steps': [s.get('instruction', '') for s in p.get('steps', []) if s.get('instruction')]}
-                       for p in paths[:3]],
+    routes = []
+    for path in paths[:3]:
+        route = {'distance': int(path.get('distance') or 0), 'duration': int(path.get('duration') or 0),
+                 'steps': [s.get('instruction', '') for s in path.get('steps', []) if s.get('instruction')]}
+        geometry = [{'kind': '步行', 'path': points(s.get('polyline'))} for s in path.get('steps', [])]
+        geometry = [segment for segment in geometry if len(segment['path']) >= 2]
+        if geometry:
+            route['geometry'] = geometry
+        routes.append(route)
+    return {'routes': routes,
             'source': '高德地图 Web 服务 · 步行路径规划',
             'queriedAt': datetime.now(timezone.utc).isoformat(),
             'notice': '普通步行路线，未核实台阶、电梯、盲道或临时障碍；耗时为估算，不是所选出发时刻的预测。'}
@@ -132,7 +158,41 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):
-        if self.path == '/trip-api/status':
+        if self.path == '/trip-api/map-config':
+            config = settings()
+            self.reply(200, {'key': config.get('AMAP_JS_API_KEY', '') if config.get('AMAP_JS_SECURITY_CODE') else '',
+                             'serviceHost': '/trip-api/_AMapService'})
+        elif self.path.startswith('/trip-api/_AMapService/'):
+            config = settings()
+            code = config.get('AMAP_JS_SECURITY_CODE')
+            path = urlsplit(self.path)
+            upstream_path = path.path.removeprefix('/trip-api/_AMapService/')
+            if not code or not upstream_path.startswith(('v3/', 'v4/', 'v5/')) or '..' in upstream_path:
+                self.reply(404, {'error': '地图服务不可用。'})
+                return
+            query = urlencode([*parse_qsl(path.query, keep_blank_values=True), ('jscode', code)])
+            host = 'https://webapi.amap.com/' if upstream_path.startswith('v4/map/styles') else 'https://restapi.amap.com/'
+            try:
+                with urlopen(host + upstream_path + '?' + query, timeout=15) as response:
+                    raw, content_type, status = response.read(5_000_001), response.headers.get('Content-Type', 'application/json'), response.status
+            except HTTPError as error:
+                raw, content_type, status = error.read(5_000_001), error.headers.get('Content-Type', 'application/json'), error.code
+            except Exception:
+                self.reply(502, {'error': '高德地图服务连接失败。'})
+                return
+            if len(raw) > 5_000_000:
+                self.reply(502, {'error': '地图服务响应过大。'})
+                return
+            self.send_response(status)
+            self.send_header('Content-Type', content_type)
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(raw)))
+            self.end_headers()
+            try:
+                self.wfile.write(raw)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+        elif self.path == '/trip-api/status':
             from agent import llm_ready
             from kb import load_kb
             try:

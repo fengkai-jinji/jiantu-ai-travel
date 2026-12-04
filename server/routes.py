@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
-from maps import amap, coordinate, text, walking
+from maps import amap, coordinate, text, walking, points
 
 STRATEGIES = {'少换乘': '2', '减少步行': '3', '优先地铁': '0'}
 
@@ -43,10 +43,15 @@ def transit(params, strategy):
     data = amap('direction/transit/integrated', {**params, 'strategy': strategy, 'extensions': 'all'}, timeout=25)
     result = []
     for path in (data.get('route', {}).get('transits') or [])[:4]:
-        steps, lines, legs, bus_distance, supported = [], [], [], 0, True
+        steps, lines, legs, geometry, bus_distance, supported = [], [], [], [], 0, True
         for segment in path.get('segments', []):
             walk = segment.get('walking') or {}
-            steps.extend(s['instruction'] for s in walk.get('steps', []) if s.get('instruction'))
+            for step in walk.get('steps', []):
+                if step.get('instruction'):
+                    steps.append(step['instruction'])
+                path_points = points(step.get('polyline'))
+                if len(path_points) >= 2:
+                    geometry.append({'kind': '步行', 'path': path_points})
             buses = (segment.get('bus') or {}).get('buslines') or []
             if buses:
                 bus = buses[0]  # alternative lines within a segment are not transfers
@@ -56,6 +61,9 @@ def transit(params, strategy):
                 end = (bus.get('arrival_stop') or {}).get('name', '下车站')
                 legs.append({'kind': kind, 'name': bus.get('name', ''), 'from': start, 'to': end})
                 steps.append(f"从{start}乘坐{lines[-1]}，在{end}下车。")
+                path_points = points(bus.get('polyline'))
+                if len(path_points) >= 2:
+                    geometry.append({'kind': kind, 'path': path_points})
                 distance = number(bus.get('distance'))
                 bus_distance = None if bus_distance is None or distance is None else bus_distance + distance
             if populated(segment.get('railway')) or populated(segment.get('taxi')):
@@ -65,9 +73,12 @@ def transit(params, strategy):
         kinds = {leg['kind'] for leg in legs}
         mode = '公交＋地铁' if kinds == {'公交', '地铁'} else '地铁' if kinds == {'地铁'} else '公交'
         walk_distance = number(path.get('walking_distance'))
-        result.append({'mode': mode, 'distance': None if walk_distance is None or bus_distance is None else walk_distance + bus_distance,
+        route = {'mode': mode, 'distance': None if walk_distance is None or bus_distance is None else walk_distance + bus_distance,
                        'walkingDistance': walk_distance, 'duration': number(path.get('duration')),
-                       'transfers': max(0, len(lines) - 1), 'steps': steps, 'lines': lines, 'legs': legs})
+                       'transfers': max(0, len(lines) - 1), 'steps': steps, 'lines': lines, 'legs': legs}
+        if geometry:
+            route['geometry'] = geometry
+        result.append(route)
     return result
 
 

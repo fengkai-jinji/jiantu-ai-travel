@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from maps import coordinate, places, walking
+from maps import coordinate, places, walking, points
 
 
 class MapsTests(unittest.TestCase):
@@ -30,6 +30,14 @@ class MapsTests(unittest.TestCase):
         result = walking({'origin': '118,32', 'destination': '118.1,32.1'})
         self.assertEqual(result['routes'][0], {'distance': 120, 'duration': 100, 'steps': ['向东步行']})
         self.assertIn('未核实', result['notice'])
+
+    def test_route_geometry_comes_from_provider_polyline(self):
+        self.assertEqual(points('118.1,32.1;118.2,32.2'), [[118.1, 32.1], [118.2, 32.2]])
+        self.assertEqual(points('118.1,32.1;999,32.2'), [])
+        with patch('maps.amap', return_value={'route': {'paths': [{'distance': '100', 'duration': '80',
+            'steps': [{'instruction': '直行', 'polyline': '118.1,32.1;118.2,32.2'}]}]}}):
+            route = walking({'origin': '118,32', 'destination': '118.2,32.2'})['routes'][0]
+        self.assertEqual(route['geometry'], [{'kind': '步行', 'path': [[118.1, 32.1], [118.2, 32.2]]}])
 
 
 if __name__ == '__main__':

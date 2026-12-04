@@ -17,7 +17,8 @@ function place(v:unknown):v is Place|null{
 }
 function route(v:unknown):v is Route{
   return record(v)&&text(v.id,80)&&text(v.mode,80)&&['distance','duration','walkingDistance'].every(k=>nullableNumber(v[k]))&&number(v.transfers)&&strings(v.steps)&&
-    (v.legs===undefined||(Array.isArray(v.legs)&&v.legs.length<=100&&v.legs.every(l=>record(l)&&['kind','name','from','to'].every(k=>text(l[k])))));
+    (v.legs===undefined||(Array.isArray(v.legs)&&v.legs.length<=100&&v.legs.every(l=>record(l)&&['kind','name','from','to'].every(k=>text(l[k])))))&&
+    (v.geometry===undefined||(Array.isArray(v.geometry)&&v.geometry.length<=200&&v.geometry.every(g=>record(g)&&text(g.kind,20)&&Array.isArray(g.path)&&g.path.length<=6000&&g.path.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&Number.isFinite(n))&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90))));
 }
 function routes(v:unknown):v is Routes|null{
   return v===null||(record(v)&&Array.isArray(v.routes)&&v.routes.length<=20&&v.routes.every(route)&&['source','queriedAt','notice','ranking','departure'].every(k=>text(v[k]))&&Number.isFinite(Date.parse(v.queriedAt as string))&&strings(v.warnings));

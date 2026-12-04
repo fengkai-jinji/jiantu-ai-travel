@@ -29,6 +29,18 @@ class ComparisonTests(unittest.TestCase):
         mixed = next(r for r in result['routes'] if r['mode'] == '公交＋地铁')
         self.assertEqual([leg['kind'] for leg in mixed['legs']], ['地铁', '公交'])
         self.assertIn('优先地铁', result['ranking'])
+
+    @patch('routes.walking', return_value={'routes': []})
+    @patch('routes.amap')
+    def test_metro_geometry_uses_returned_line(self, api, _):
+        api.return_value = {'route': {'transits': [{'duration': '1200', 'walking_distance': '150', 'segments': [{
+            'walking': {'steps': [{'polyline': '118,32;118.01,32.01'}]},
+            'bus': {'buslines': [{'name': '地铁1号线', 'type': '地铁线路', 'distance': '3000',
+                                  'polyline': '118.01,32.01;118.05,32.05'}]}
+        }]}]}}
+        route = next(r for r in compare(CONTEXT)['routes'] if r['mode'] == '地铁')
+        self.assertEqual([segment['kind'] for segment in route['geometry']], ['步行', '地铁'])
+        self.assertEqual(route['geometry'][1]['path'][-1], [118.05, 32.05])
     @patch('routes.walking')
     @patch('routes.amap')
     def test_preference_and_actual_transit_steps(self, api, walk):
