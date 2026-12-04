@@ -44,10 +44,11 @@ def retrieve(question, topic=None, top=3):
     query = bigrams(question)
     scored = []
     for entry in entries:
+        if topic and topic not in entry['topics']:
+            continue
         keyword_hits = sum(1 for k in entry['keywords'] if k in question)
         overlap = len(query & bigrams(entry['title'] + entry['summary'])) / max(len(query), 1)
-        topic_bonus = 0.5 if topic and topic in entry['topics'] else 0
-        score = keyword_hits * 3 + overlap * 2 + topic_bonus
+        score = keyword_hits * 3 + overlap * 2
         if keyword_hits or overlap > 0.08:
             scored.append((score, entry))
     scored.sort(key=lambda item: -item[0])

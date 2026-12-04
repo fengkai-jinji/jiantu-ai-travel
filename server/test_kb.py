@@ -12,9 +12,13 @@ class RetrievalTests(unittest.TestCase):
     def test_unrelated_question_finds_nothing(self):
         self.assertEqual(kb.retrieve('怎么做红烧肉'), [])
 
-    def test_topic_is_bonus_not_filter(self):
-        sources = kb.retrieve('导盲犬可以进地铁站吗')
-        self.assertTrue(any('导盲犬' in s['summary'] for s in sources))
+    def test_topic_limits_sources(self):
+        sources = kb.retrieve('导盲犬可以进地铁站吗', '设施与公共交通')
+        self.assertTrue(sources)
+        self.assertTrue(all('设施与公共交通' in s['topics'] for s in sources))
+        other = kb.retrieve('导盲犬可以进地铁站吗', '认识视障与无障碍')
+        self.assertTrue(all('认识视障与无障碍' in s['topics'] for s in other))
+        self.assertFalse(any('导盲犬' in s['title'] for s in other))
 
     def test_kb_file_is_valid(self):
         topics, entries = kb.load_kb()

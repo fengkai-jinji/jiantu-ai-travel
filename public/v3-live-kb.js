@@ -3,7 +3,35 @@
   var root = document.getElementById('page-qa');
   if (!root) return;
   var topics = ['怎样提供帮助', '认识视障与无障碍', '设施与公共交通', '陪同出行', '景点与出游'];
+  var examples = {
+    '怎样提供帮助': [
+      ['先询问再帮忙', '遇到视障人士需要帮助时，应该先怎么询问？'],
+      ['怎样描述方向', '给视障人士指路时，怎样清楚地描述方向？'],
+      ['陪同时怎么沟通', '陪同视障朋友出行时，怎样沟通更合适？']
+    ],
+    '认识视障与无障碍': [
+      ['视障等于全盲吗', '视障人士一定完全看不见吗？'],
+      ['什么是数字无障碍', '什么是数字无障碍？'],
+      ['无障碍环境建设法', '无障碍环境建设法涉及哪些无障碍要求？']
+    ],
+    '设施与公共交通': [
+      ['电梯信息怎么确认', '出发前怎样确认地铁站无障碍电梯是否可用？'],
+      ['导盲犬能进地铁吗', '导盲犬可以进入地铁站吗？'],
+      ['盲道被占怎么办', '盲道被占用时可以向哪里反映？']
+    ],
+    '陪同出行': [
+      ['陌生场所怎么准备', '陪同视障朋友去陌生场所，出发前需要确认什么？'],
+      ['公交陪同怎么做', '陪同视障朋友乘坐公共交通时要注意什么？'],
+      ['陪同时怎么沟通', '陪同视障朋友出行时，怎样沟通更合适？']
+    ],
+    '景点与出游': [
+      ['雨花台出游准备', '去雨花台风景区出游，出发前应核实哪些无障碍信息？'],
+      ['中山陵出游准备', '去中山陵出游，出发前应核实哪些无障碍信息？'],
+      ['南京博物院参观', '去南京博物院参观，出发前应核实哪些无障碍信息？']
+    ]
+  };
   var topic = topics[2];
+  var drafts = {};
   var busy = false;
   var active = null;
   var history = {};
@@ -12,6 +40,19 @@
   var answer = document.getElementById('qaAnswer');
   var insufficient = document.getElementById('qaInsufficient');
   var sources = document.getElementById('qaSources');
+  var exampleButtons = root.querySelectorAll('.example-q button');
+  function renderTopic() {
+    input.value = drafts[topic] === undefined ? examples[topic][0][1] : drafts[topic];
+    exampleButtons.forEach(function (button, index) {
+      button.textContent = examples[topic][index][0];
+      button.dataset.example = examples[topic][index][1];
+    });
+    root.querySelector('.panel[aria-label="问题与回答"] .panel-sub').textContent =
+      '当前主题：' + topic + '。可修改问题或选择下方示例';
+    root.querySelector('#qaIdle h3').textContent = '已选择「' + topic + '」';
+    root.querySelector('#qaIdle p').textContent = '选择示例问题或输入自己的问题，再提交检索本主题的资料。';
+    root.querySelector('#qaSourcesEmpty p').textContent = '等待检索「' + topic + '」的资料。提交问题后，这里会列出来源与核验状态。';
+  }
   function el(tag, className, value) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -119,6 +160,7 @@
   });
   root.querySelector('.panel[aria-label="问题主题"] .panel-sub').textContent = '按知识库实际主题选择，再提出具体问题';
   answer.replaceChildren(); sources.replaceChildren();
+  renderTopic();
   state('idle');
   root.addEventListener('submit', function (event) {
     if (event.target.id !== 'qaForm') return;
@@ -128,13 +170,16 @@
     var button = event.target.closest('#topicList button');
     if (!button) return;
     event.stopPropagation();
+    if (topic === button.dataset.topic) return;
     if (active) active.abort();
     active = null; busy = false;
     root.querySelector('#qaForm button[type="submit"]').disabled = false;
+    drafts[topic] = input.value;
     topic = button.dataset.topic;
     list.querySelectorAll('button').forEach(function (other) {
       other.setAttribute('aria-pressed', String(other === button));
     });
+    renderTopic();
     state('idle');
   }, true);
 })();
