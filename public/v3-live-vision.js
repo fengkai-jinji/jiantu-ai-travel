@@ -43,9 +43,9 @@
       '<button type="button" class="lv-stop" disabled>停止识别</button></div>' +
       '<div class="lv-targets" role="group" aria-label="选择寻找目标"></div>' +
       '<div class="lv-status-line" role="status"><i aria-hidden="true"></i><span></span></div>' +
-      '<div class="lv-grid"><div><div class="lv-stage"><div class="lv-stage-copy"><span class="lv-kicker"></span><strong></strong><p></p></div>' +
-      '<img class="lv-media" alt="当前照片" hidden><video class="lv-media" autoplay playsinline muted aria-hidden="true" hidden></video>' +
-      '<div class="lv-overlay" aria-hidden="true"></div><span class="lv-stamp">等待真实画面</span></div>' +
+      '<div class="lv-grid"><div><div class="lv-view-tabs" role="group" aria-label="画面视图"><button type="button" class="lv-tab-space" aria-pressed="true">空间示意</button><button type="button" class="lv-tab-photo" aria-pressed="false" disabled>真实画面</button></div>' +
+      '<div class="lv-stage"><div class="lv-space" data-kind="' + config.page + '"><div class="lv-space-head"><span>JIANTU / <b></b>空间</span><span>3D 场景示意 · 非识别结果</span></div><div class="lv-space-viewport" role="img"><img class="lv-space-fallback" alt=""></div><div class="lv-space-foot"><div><small>先认识空间，再看真实画面</small><strong></strong></div><div class="lv-space-views" role="group" aria-label="场景视角"><button type="button" data-view="0" aria-pressed="true">环视</button><button type="button" data-view="1" aria-pressed="false">正面</button><button type="button" data-view="2" aria-pressed="false">聚焦</button></div></div></div>' +
+      '<div class="lv-photo-view" hidden><div class="lv-media-frame"><img class="lv-media" alt="当前照片" hidden><video class="lv-media" autoplay playsinline muted aria-hidden="true" hidden></video><div class="lv-overlay" aria-hidden="true"></div></div></div><span class="lv-stamp">等待真实画面</span></div>' +
       '<div class="lv-stage-foot"><span>画面方位 / 左 · 中 · 右</span><span>识别仅供辅助观察</span></div></div>' +
       '<aside class="lv-panel"><span class="lv-kicker">识别反馈 / 当前画面</span><h2></h2><p class="lv-summary"></p>' +
       '<ul class="lv-results"></ul><button type="button" class="lv-speak" hidden>朗读当前结果</button><p class="lv-note"></p></aside></div>';
@@ -53,14 +53,35 @@
     var $ = function (selector) { return work.querySelector(selector); };
     $('.lv-intro p').textContent = config.intro;
     $('.lv-index').textContent = config.number;
-    $('.lv-stage-copy .lv-kicker').textContent = 'JIANTU / ' + config.noun + '感知';
-    $('.lv-stage-copy strong').textContent = config.title;
-    $('.lv-stage-copy p').textContent = config.empty;
+    $('.lv-space-head b').textContent = config.noun;
+    $('.lv-space-foot strong').textContent = config.title;
+    $('.lv-space-viewport').setAttribute('aria-label', config.page === 'env' ? '立体街区示意，包含树木、行人、水坑和车辆' : '立体房间示意，包含桌椅、杯子和房门');
+    $('.lv-space-fallback').src = '/assets/' + (config.page === 'env' ? 'outdoor' : 'indoor') + '.svg';
     $('.lv-note').textContent = config.note;
-    var image = $('.lv-stage img'), video = $('.lv-stage video'), overlay = $('.lv-overlay');
+    var image = $('.lv-media-frame img'), video = $('.lv-media-frame video'), overlay = $('.lv-overlay');
+    var photoView = $('.lv-photo-view'), spaceView = $('.lv-space'), mediaFrame = $('.lv-media-frame');
+    var photoTab = $('.lv-tab-photo'), spaceTab = $('.lv-tab-space');
     var fileInput = $('.lv-controls input'), cameraButton = $('.lv-camera'), stopButton = $('.lv-stop');
     var current = null, target = 'bottle', source = '', previewUrl = '', stream = null, timer = null, request = null;
     var generation = 0, previous = new Set(), spokenText = '';
+    function selectView(view) {
+      var photo = view === 'photo' && !photoTab.disabled;
+      photoView.hidden = !photo; spaceView.hidden = photo;
+      $('.lv-stage').classList.toggle('show-space', !photo);
+      photoTab.setAttribute('aria-pressed', String(photo)); spaceTab.setAttribute('aria-pressed', String(!photo));
+    }
+    function mediaSize(width, height) {
+      if (width > 0 && height > 0) mediaFrame.style.setProperty('--media-ratio', String(width / height));
+    }
+    image.addEventListener('load', function () { mediaSize(image.naturalWidth, image.naturalHeight); });
+    photoTab.addEventListener('click', function () { selectView('photo'); });
+    spaceTab.addEventListener('click', function () { selectView('space'); });
+    work.querySelectorAll('.lv-space-views button').forEach(function (button) {
+      button.addEventListener('click', function () {
+        work.querySelectorAll('.lv-space-views button').forEach(function (choice) { choice.setAttribute('aria-pressed', String(choice === button)); });
+        spaceView.dispatchEvent(new CustomEvent('jiantu:space-view', { detail: Number(button.dataset.view) }));
+      });
+    });
     if (config.page === 'indoor') {
       [['bottle', '瓶／杯'], ['chair', '椅子'], ['door', '门']].forEach(function (item) {
         var button = make('button', '', item[1]);
@@ -68,6 +89,7 @@
         button.setAttribute('aria-pressed', String(item[0] === target));
         button.addEventListener('click', function () {
           target = item[0];
+          spaceView.dispatchEvent(new CustomEvent('jiantu:space-target', { detail: target }));
           $('.lv-targets').querySelectorAll('button').forEach(function (choice) {
             choice.setAttribute('aria-pressed', String(choice === button));
           });
@@ -94,6 +116,7 @@
       video.srcObject = null; video.hidden = true;
       image.hidden = true; image.removeAttribute('src');
       $('.lv-stage').classList.remove('has-media');
+      photoTab.disabled = true; selectView('space');
       $('.lv-stamp').textContent = '等待真实画面';
       $('.lv-stage-foot span:last-child').textContent = '识别仅供辅助观察';
       clearPreview(); previous.clear(); current = null; source = ''; spokenText = '';
@@ -178,7 +201,7 @@
           previous = live ? new Set(data.objects.map(function (object) { return object.name + '|' + object.direction; })) : new Set();
         }
         current = data; source = live ? 'live' : 'photo';
-        if (!live) { image.src = data.image; image.hidden = false; clearPreview(); }
+        if (!live) { mediaSize(data.width, data.height); image.src = data.image; image.hidden = false; clearPreview(); }
         $('.lv-stamp').textContent = live ? '实时采样 · 模型结果' : '上传照片 · 模型结果';
         state(live ? 'live' : 'result', live ? '摄像头已连接 · 正在识别最新采样帧' : '照片识别完成 · ' + data.objects.length + ' 项模型检出');
         render();
@@ -193,6 +216,7 @@
       var id = generation;
       previewUrl = URL.createObjectURL(file); image.src = previewUrl; image.hidden = false;
       $('.lv-stage').classList.add('has-media');
+      photoTab.disabled = false; selectView('photo');
       $('.lv-stamp').textContent = '上传照片 · 正在识别';
       stopButton.disabled = false; state('loading', '正在识别照片…'); render();
       try { await detect(file, id, false); }
@@ -208,6 +232,7 @@
         if (id !== generation) { media.getTracks().forEach(function (track) { track.stop(); }); return; }
         stream = media; video.srcObject = media; await video.play();
         video.hidden = false; image.hidden = true; $('.lv-stage').classList.add('has-media');
+        mediaSize(video.videoWidth, video.videoHeight); photoTab.disabled = false; selectView('photo');
         $('.lv-stamp').textContent = '实时摄像头 · 本机识别';
         cameraButton.disabled = true; stopButton.disabled = false;
         var canvas = document.createElement('canvas');
@@ -235,7 +260,7 @@
     stopButton.addEventListener('click', function () { stop(false); });
     fileInput.addEventListener('change', function () { var file = fileInput.files && fileInput.files[0]; fileInput.value = ''; upload(file); });
     $('.lv-speak').addEventListener('click', function () { if (!speech(spokenText)) state('error', '当前浏览器不支持语音，请阅读文字结果。'); });
-    state('idle', '等待输入 · 摄像头只在主动打开后工作'); render();
+    selectView('space'); state('idle', '等待输入 · 摄像头只在主动打开后工作'); render();
     return stop;
   }
   var stopOutdoor = setup(configs[0]);
@@ -247,4 +272,5 @@
   window.addEventListener('pagehide', function () { stopOutdoor(true); stopIndoor(true); });
   var footer = document.querySelector('.site-footer .footer-in > span:nth-child(2)');
   if (footer) footer.textContent = '出行、环境感知、室内寻物与问答已接入现有服务；首页工作台预览仍为标注的演示内容。';
+  var spatial = document.createElement('script'); spatial.src = '/v3-vision-spatial.js'; document.body.appendChild(spatial);
 })();

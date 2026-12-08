@@ -21,6 +21,17 @@
   var mapApi = null;
   var mapPromise = null;
   var mapToken = 0;
+  var mapMotion = null;
+  var mapDrawLines = [];
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function finishMapMotion() {
+    if (mapMotion) { mapMotion.kill(); mapMotion = null; }
+    mapDrawLines.forEach(function (line) { line.overlay.setPath(line.path); });
+  }
+  reducedMotion.addEventListener('change', function () {
+    if (reducedMotion.matches) finishMapMotion();
+  });
 
   function el(tag, className, content) {
     var node = document.createElement(tag);
@@ -53,6 +64,7 @@
   function clearPlace(which) {
     requestId++;
     mapToken++;
+    finishMapMotion();
     if (controllers[which]) controllers[which].abort();
     lists[which].hidden = true;
     places[which] = null;
@@ -62,7 +74,7 @@
     line();
   }
   function choose(which, place) {
-    if (!places[which] || places[which].id !== place.id) { requestId++; mapToken++; }
+    if (!places[which] || places[which].id !== place.id) { requestId++; mapToken++; finishMapMotion(); }
     if (places[which] && places[which].id !== place.id && result) {
       result = null; selected = null; status('empty', '地点已变更，请重新查询');
     }
@@ -157,6 +169,7 @@
   async function showMap(route) {
     if (!places.from || !places.to) return;
     var token = ++mapToken;
+    finishMapMotion();
     mapWrap.style.display = 'block';
     fallbackMap(route);
     if (!route.geometry || !route.geometry.length) return;
@@ -165,11 +178,14 @@
       if (token !== mapToken || !result) return;
       mapInstance.clearMap();
       var overlays = [];
+      mapDrawLines = [];
       route.geometry.forEach(function (segment) {
         if (!segment.path || segment.path.length < 2) return;
         var color = segment.kind === '地铁' ? '#144D5C' : segment.kind === '公交' ? '#357F91' : '#73AE52';
-        overlays.push(new mapApi.Polyline({ path: segment.path, strokeColor: color, strokeWeight: 7,
-          strokeOpacity: 0.95, lineJoin: 'round', showDir: false }));
+        var overlay = new mapApi.Polyline({ path: segment.path, strokeColor: color, strokeWeight: 7,
+          strokeOpacity: 0.95, lineJoin: 'round', showDir: false });
+        overlays.push(overlay);
+        mapDrawLines.push({ overlay: overlay, path: segment.path });
       });
       overlays.push(new mapApi.Marker({ position: places.from.location.split(',').map(Number), title: '起点',
         label: { content: '起点', direction: 'top' } }));
@@ -181,6 +197,22 @@
       mapInstance.resize();
       mapInstance.setFitView(overlays, true, [42, 42, 42, 42], 17);
       mapCaption.replaceChildren(el('span', '', '高德底图 · 线条来自当前所选方案的真实坐标'));
+      if (!reducedMotion.matches && window.gsap && mapDrawLines.length) {
+        var total = mapDrawLines.reduce(function (sum, line) { return sum + line.path.length - 1; }, 0);
+        var progress = { points: 0 };
+        mapDrawLines.forEach(function (line) { line.overlay.setPath([line.path[0], line.path[0]]); });
+        mapMotion = gsap.to(progress, { points: total, duration: 1.35, ease: 'power2.inOut',
+          onUpdate: function () {
+            if (token !== mapToken) return;
+            var remaining = Math.floor(progress.points);
+            mapDrawLines.forEach(function (line) {
+              var count = Math.max(1, Math.min(line.path.length, remaining + 1));
+              line.overlay.setPath(count === 1 ? [line.path[0], line.path[0]] : line.path.slice(0, count));
+              remaining -= line.path.length - 1;
+            });
+          },
+          onComplete: finishMapMotion });
+      }
     } catch (_) {
       if (token === mapToken) fallbackMap(route);
     }
@@ -217,7 +249,8 @@
       var detail = el('span', 'plan-detail');
       var timeline = el('ol', 'timeline');
       route.steps.forEach(function (step) {
-        var item = el('li', route.mode === '步行' ? 'walk' : '', step);
+        var item = el('li', route.mode === '步行' ? 'walk' : '');
+        item.append(el('span', 'tl-dot'), el('span', 'tl-title', step));
         timeline.appendChild(item);
       });
       detail.appendChild(timeline);
@@ -238,6 +271,7 @@
     }
     var id = ++requestId;
     mapToken++;
+    finishMapMotion();
     result = null;
     selected = null;
     status('loading', '正在查询高德路线…');
@@ -265,21 +299,64 @@
     agentBusy = true;
     input.disabled = true;
     root.querySelector('#agentForm button').disabled = true;
-    var waiting = el('div', 'msg agent', '正在查询与整理回答…');
+    var waiting = el('div', 'msg agent agent-streaming');
+    var phase = el('span', 'agent-phase', '请求已发送，等待服务接收…');
+    phase.setAttribute('role', 'status');
+    var draft = el('span', 'agent-draft');
+    waiting.append(phase, draft);
     log.appendChild(waiting);
+    var flow = el('ol', 'agent-live-flow');
+    flow.hidden = true;
+    log.appendChild(flow);
+    var toolRows = new Map();
+    var toolNames = { search_places: '搜索准确地点', search_nearby: '查询周边地点',
+      compare_routes: '比较出行路线', lookup_knowledge: '检索知识资料' };
+    function onAgentEvent(event) {
+      var payload = event.payload;
+      if (event.type === 'accepted') phase.textContent = '服务已接收，正在处理需求…';
+      if (event.type === 'model_start') phase.textContent = '正在组织回答…';
+      if (event.type === 'answer_delta' && typeof payload.text === 'string') {
+        draft.textContent += payload.text;
+        phase.textContent = '回答正在生成 · 尚未完成';
+      }
+      if (event.type === 'tool_start' || event.type === 'tool_end') {
+        var id = String(payload.toolId);
+        var name = toolNames[payload.name] || '工具调用';
+        var row = toolRows.get(id);
+        if (!row) { row = el('li', '', name); toolRows.set(id, row); flow.appendChild(row); flow.hidden = false; }
+        row.textContent = name + ' · ' + (event.type === 'tool_start' ? '执行中' : payload.status || '未完成');
+        row.dataset.state = event.type === 'tool_start' ? 'active' : payload.status === '完成' ? 'done' : 'error';
+        phase.textContent = event.type === 'tool_start' ? name + '中…' : payload.status === '完成' ? name + '已返回' : name + '未完成';
+      }
+      if (event.type === 'model_end' && payload.status === '未完成') phase.textContent = '回答生成未完成';
+    }
     log.scrollTop = log.scrollHeight;
     var controller = new AbortController();
     var timeout = setTimeout(function () { controller.abort(); }, 70000);
     var pref = root.querySelector('input[name="pref"]:checked').value;
     var preferences = { '少步行': ['减少步行'], '少换乘': ['少换乘'], '无障碍优先': ['关注台阶与电梯'] }[pref] || [];
     try {
-      var data = await post('chat', { messages: next, context: {
+      var body = { messages: next, context: {
         city: city, origin: places.from && places.from.location,
         destination: places.to && places.to.location,
         originName: places.from && places.from.name,
         destinationName: places.to && places.to.name,
         preferences: preferences, departure: '', needs: ''
-      } }, controller.signal);
+      } };
+      var response = await fetch('/trip-api/chat-stream', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal });
+      var data;
+      if (response.status === 404 || response.status === 405) {
+        phase.textContent = '当前服务不支持流式事件，等待完整回答…';
+        data = await post('chat', body, controller.signal);
+      } else {
+        if (!response.ok) {
+          var problem = await response.json().catch(function () { return {}; });
+          throw new Error(problem.error || '出行助手连接失败，请重试。');
+        }
+        var stream = await import('/v3-agent-stream.mjs');
+        data = await stream.readAgentStream(response, onAgentEvent, controller.signal);
+      }
       waiting.textContent = data.answer || '本次未获得有效回答，请重试。';
       if (data.answer) messages = next.concat({ role: 'assistant', content: data.answer });
       if (data.comparison && data.comparison.routes && data.comparison.routes.length && places.from && places.to) {
@@ -305,6 +382,9 @@
     } catch (error) {
       waiting.textContent = controller.signal.aborted ? '请求超时，原有路线已保留，请重试。' : error.message;
     } finally {
+      toolRows.forEach(function (row) {
+        if (row.dataset.state === 'active') { row.dataset.state = 'error'; row.textContent += ' · 未完成'; }
+      });
       clearTimeout(timeout);
       agentBusy = false;
       input.disabled = false;
@@ -382,7 +462,7 @@
   root.querySelector('.agent-col .chip-row').querySelector('[data-q*="哪一段"]').setAttribute('data-q', '已确认起终点有哪些少步行路线？');
   root.querySelector('.agent-col .chip-row').querySelector('[data-q*="吃饭"]').setAttribute('data-q', '推荐出发地附近的小吃');
   var style = el('style');
-  style.textContent = '.route3d#route3d{height:360px;border-radius:16px;background:#e5ecdf;border-color:#b6c9b8}.route3d .live-amap-canvas,.route3d .live-amap-frame{position:absolute;inset:0;width:100%;height:100%;border:0}.route3d .live-amap-frame[hidden]{display:none}.route3d .live-amap-caption{position:absolute;bottom:12px;left:12px;right:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:8px 12px;border:1px solid #ffffff80;border-radius:10px;background:#fffffff0;color:#214538;font-size:12px;box-shadow:0 4px 18px #16382825}.route3d .live-amap-caption a{color:#164b3b;font-weight:700;text-decoration:underline}.agent-nearby{margin:12px 0;padding:14px;background:var(--paper,#f7f8f1);border:1px solid #d8e3d6;border-radius:14px}.agent-nearby h3{font-size:15px;margin:0 0 10px}.agent-nearby-item{display:grid;gap:4px;padding:10px 0;border-top:1px solid #d8e3d6;font-size:13px}.agent-nearby-item span{color:var(--text-soft)}.agent-nearby-item button{justify-self:start;padding:7px 12px;font-size:12px}';
+  style.textContent = '.route3d#route3d{height:360px;border-radius:16px;background:#e5ecdf;border-color:#b6c9b8}.route3d .live-amap-canvas,.route3d .live-amap-frame{position:absolute;inset:0;width:100%;height:100%;border:0}.route3d .live-amap-frame[hidden]{display:none}.route3d .live-amap-caption{position:absolute;bottom:12px;left:12px;right:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:8px 12px;border:1px solid #ffffff80;border-radius:10px;background:#fffffff0;color:#214538;font-size:12px;box-shadow:0 4px 18px #16382825}.route3d .live-amap-caption a{color:#164b3b;font-weight:700;text-decoration:underline}.agent-nearby{margin:12px 0;padding:14px;background:var(--paper,#f7f8f1);border:1px solid #d8e3d6;border-radius:14px}.agent-nearby h3{font-size:15px;margin:0 0 10px}.agent-nearby-item{display:grid;gap:4px;padding:10px 0;border-top:1px solid #d8e3d6;font-size:13px}.agent-nearby-item span{color:var(--text-soft)}.agent-nearby-item button{justify-self:start;padding:7px 12px;font-size:12px}.agent-streaming{display:grid;gap:6px}.agent-phase{font-size:12px;color:var(--pine)}.agent-draft{white-space:pre-wrap}.agent-draft:empty{display:none}.agent-live-flow{list-style:none;display:grid;gap:6px;align-self:flex-start;width:min(100%,330px);padding:10px 12px;border-left:3px solid var(--apple);background:var(--mist);border-radius:6px;font-size:12px}.agent-live-flow[hidden]{display:none}.agent-live-flow li::before{content:"○";margin-right:8px;color:var(--pine)}.agent-live-flow li[data-state="done"]::before{content:"✓"}.agent-live-flow li[data-state="error"]::before{content:"!";color:#9b5839}';
   document.head.appendChild(style);
   status('empty', '等待确认地点');
 })();
