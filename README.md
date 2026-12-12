@@ -165,4 +165,4 @@ python -m unittest discover -s demo -p "test_*.py"
 
 构建、自动化测试、真实服务调用和浏览器端到端体验是不同证据。使用摄像头、语音、读屏、高德地图和大模型时，仍需在交付环境分别核验。训练数据评测还依赖仓库外数据，不能仅凭仓库复现全部训练。项目由参赛学生主导、AI 辅助开发；团队负责审查实现和提交材料。
 
-更新过程见 [开发日志](docs/开发日志/README.md) 与 [CHANGELOG](CHANGELOG.md)。[2026-11-14 技术文档 PDF](docs/技术文档/见途Jiantu-技术文档-20261114-修订版.pdf) 和 [DOCX](docs/技术文档/见途Jiantu-技术文档-20261114-修订版.docx) 为历史交付稿，不能代替当前网页的功能说明。
+更新过程见 [开发日志](docs/开发日志/README.md) 与 [CHANGELOG](CHANGELOG.md)。当前技术文档：[PDF](docs/技术文档/见途Jiantu-技术文档-20261212-国赛版.pdf) · [Word](docs/技术文档/见途Jiantu-技术文档-20261212-国赛版.docx)。[2026-11-14 PDF](docs/技术文档/见途Jiantu-技术文档-20261114-修订版.pdf) 和 [Word](docs/技术文档/见途Jiantu-技术文档-20261114-修订版.docx) 保留作历史版本。
