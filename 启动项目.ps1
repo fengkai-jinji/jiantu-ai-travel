@@ -31,5 +31,5 @@ while ([DateTime]::UtcNow -lt $deadline) {
     Start-Sleep -Seconds 1
 }
 if (-not $ready) { throw ('以下服务未就绪：' + ($pending -join '、') + '。请检查 frontend、maps、outdoor、backend 对应的 error.log。') }
-Start-Process 'http://127.0.0.1:5180/#trip'
+Start-Process 'http://127.0.0.1:5180/v3.html'
 Write-Host '见途已打开，地图/Agent、室外与室内识别接口均已响应。AI是否配置以页面连接状态为准。'
