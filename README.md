@@ -154,7 +154,7 @@ server/、demo/                  地图、Agent、知识、视觉服务
 model-training/、便携推理包/    权重及已有训练/评测材料
 docs/screenshots/v3-20261209/   五页初始状态与首页实拍截图
 docs/screenshots/v3-20261210/   动效、转场与交互关键帧截图
-docs/screenshots/v4-20261212/   接入本机服务后的真实结果截图（出行、室内、环境感知、问答、首页 3D 城市）
+docs/screenshots/v4-20261212/   接入本机服务后的真实结果截图（出行、室内、环境感知、问答、首页 3D 城市），06-transition.jpg 为三套转场幕布按帧截取
 ```
 
 ```powershell
