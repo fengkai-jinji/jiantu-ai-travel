@@ -1,6 +1,6 @@
 # 见途 Jiantu
 
-> 面向视障者与陪同者的 AI 出行准备与环境观察 Web 应用
+> 面向视障者与陪同者的 AI 出行准备与环境观察 Web 应用<br>
 > 全国高校 AI Web 开发挑战赛 · 菁核团队 · 三江学院 · B 组
 
 ![新版首页：路线从纸面街景展开为 3D 城市](docs/screenshots/v4-20261212/01-home-scroll.jpg)
@@ -154,16 +154,18 @@ public/v3-live-kb.js            知识问答交互与来源展示
 src/                            保留的 React + TypeScript 版本
 server/、demo/                  地图、Agent、知识、视觉服务
 model-training/、便携推理包/    权重及已有训练/评测材料
+video/                          宣传片与讲解视频工程（录屏、合成、分镜脚本）；成片与截帧缓存不入库
 docs/screenshots/v3-20261209/   五页初始状态与首页实拍截图
 docs/screenshots/v3-20261210/   动效、转场与交互关键帧截图
 docs/screenshots/v4-20261212/   接入本机服务后的真实结果截图（出行、室内、环境感知、问答、首页 3D 城市），06/07-transition 为五套转场幕布按帧截取（前三站一张、后两站一张）
 ```
 
 ```powershell
-npm test
+npm test                                              # 前端 TypeScript 28 项
+node --test tests/v3-agent-stream.test.mjs            # v3 流式解析 2 项（npm test 的 *.test.ts 通配不含 .mjs）
 npm run build
-python -m unittest discover -s server -p "test_*.py"
-python -m unittest discover -s demo -p "test_*.py"
+python -m unittest discover -s server -p "test_*.py"  # 服务端 66 项
+python -m unittest discover -s demo -p "test_*.py"    # 室内服务 26 项
 ```
 
 构建、自动化测试、真实服务调用和浏览器端到端体验是不同证据。使用摄像头、语音、读屏、高德地图和大模型时，仍需在交付环境分别核验。训练数据评测还依赖仓库外数据，不能仅凭仓库复现全部训练。项目由参赛学生主导、AI 辅助开发；团队负责审查实现和提交材料。
