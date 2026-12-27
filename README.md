@@ -63,11 +63,11 @@
 
 | 前往页面 | 转场画面与节奏 | 目标时长 | 动画关键帧 |
 | --- | --- | --- | --- |
-| 首页 | 路线线条描出节点，纸面幕布斜切扫走，露出首页刊头 | 1.45 秒 | <img src="docs/screenshots/v3-20261210/14-transition-home.jpg" alt="首页路线线描转场关键帧" width="260"> |
-| 出行助手 | 两扇地图纸页向中间合拢，接缝与路线亮起，再沿外缘向两侧翻开 | 1.50 秒 | <img src="docs/screenshots/v3-20261210/10-transition-travel.jpg" alt="出行助手地图纸页转场关键帧" width="260"> |
-| 环境感知 | 取景框对焦、确认环与印章出现；光圈叶片收拢后重新张开，露出工作台 | 1.80 秒 | <img src="docs/screenshots/v3-20261210/11-transition-outdoor.jpg" alt="环境感知相机转场关键帧" width="260"> |
-| 室内寻物 | 深绿色门板合上，黄铜门牌和门钮轻动；门板向内推开，背光随门缝扩大 | 1.42 秒 | <img src="docs/screenshots/v3-20261210/12-transition-indoor.jpg" alt="室内寻物推门转场关键帧" width="260"> |
-| 无障碍问答 | 纸页、书脊、折角和书签依次出现；页角掀起后整页翻走 | 1.81 秒 | <img src="docs/screenshots/v3-20261210/13-transition-qa.jpg" alt="无障碍问答翻页转场关键帧" width="260"> |
+| 首页 | 路线线条描出节点，纸面幕布斜切扫走，露出首页刊头 | 1.45 秒 | <img src="docs/screenshots/v4-20261212/08-transition-home.jpg" alt="首页路线线描转场关键帧" width="260"> |
+| 出行助手 | 两扇地图纸页向中间合拢，接缝与路线亮起，再沿外缘向两侧翻开 | 1.50 秒 | <img src="docs/screenshots/v4-20261212/09-transition-travel.jpg" alt="出行助手地图纸页转场关键帧" width="260"> |
+| 环境感知 | 取景框对焦、确认环与印章出现；光圈叶片收拢后重新张开，露出工作台 | 1.80 秒 | <img src="docs/screenshots/v4-20261212/10-transition-outdoor.jpg" alt="环境感知相机转场关键帧" width="260"> |
+| 室内寻物 | 深绿色门板合上，黄铜门牌和门钮轻动；门板向内推开，背光随门缝扩大 | 1.42 秒 | <img src="docs/screenshots/v4-20261212/11-transition-indoor.jpg" alt="室内寻物推门转场关键帧" width="260"> |
+| 无障碍问答 | 纸页、书脊、折角和书签依次出现；页角掀起后整页翻走 | 1.81 秒 | <img src="docs/screenshots/v4-20261212/12-transition-qa.jpg" alt="无障碍问答翻页转场关键帧" width="260"> |
 
 导航胶囊、按钮、卡片和焦点状态有颜色、边框、阴影或轻微位移反馈；页面标题、序号、引言与主体错峰入场。交互反馈和换页服务于定位，不替代文字标签。
 
@@ -170,7 +170,7 @@ model-training/、便携推理包/    权重及已有训练/评测材料
 video/                          宣传片与讲解视频工程（录屏、合成、分镜脚本）；成片与截帧缓存不入库
 docs/screenshots/v3-20261209/   五页初始状态与首页实拍截图
 docs/screenshots/v3-20261210/   动效、转场与交互关键帧截图
-docs/screenshots/v4-20261212/   接入本机服务后的真实结果截图（出行、室内、环境感知、问答、首页 3D 城市），06/07-transition 为五套转场幕布按帧截取（前三站一张、后两站一张）
+docs/screenshots/v4-20261212/   接入本机服务后的真实结果截图（出行、室内、环境感知、问答、首页 3D 城市），06/07-transition 为五套转场幕布按帧截取（前三站一张、后两站一张），08~12-transition 为从其中裁出的单张关键帧
 ```
 
 ```powershell
